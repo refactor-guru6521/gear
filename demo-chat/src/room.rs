@@ -80,5 +80,3 @@ pub unsafe extern "C" fn init() {
     STATE.set_room_name(s);
     ext::debug(&format!("ROOM '{}' created", STATE.room_name()));
 }
-
-fn main() {}

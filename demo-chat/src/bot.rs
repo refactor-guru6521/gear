@@ -90,5 +90,3 @@ pub unsafe extern "C" fn init() {
 
     ext::debug(&format!("BOT '{}' created", STATE.name()));
 }
-
-fn main() {}

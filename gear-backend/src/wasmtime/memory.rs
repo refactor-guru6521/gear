@@ -3,20 +3,20 @@
 use alloc::boxed::Box;
 use core::any::Any;
 
-use gear_core::memory::{Error, PageNumber, Storable};
+use gear_core::memory::{Error, Memory, PageNumber};
 
 /// Wrapper for wasmtime memory.
 pub struct MemoryWrap(wasmtime::Memory);
 
 impl MemoryWrap {
-    /// Wrap wasmtime memory for Storable trait.
-    pub fn new(mem: wasmtime::Memory) -> MemoryWrap {
+    /// Wrap wasmtime memory for Memory trait.
+    pub fn new(mem: wasmtime::Memory) -> Self {
         MemoryWrap(mem)
     }
 }
 
 /// Memory interface for the allocator.
-impl Storable for MemoryWrap {
+impl Memory for MemoryWrap {
     fn grow(&self, pages: PageNumber) -> Result<PageNumber, Error> {
         self.0
             .grow(pages.raw())
@@ -55,7 +55,7 @@ impl Storable for MemoryWrap {
         self.0.data_ptr()
     }
 
-    fn clone(&self) -> Box<dyn Storable> {
+    fn clone(&self) -> Box<dyn Memory> {
         Box::new(Clone::clone(self))
     }
 
@@ -96,7 +96,7 @@ impl Storable for MemoryWrap {
 }
 
 impl Clone for MemoryWrap {
-    fn clone(self: &MemoryWrap) -> MemoryWrap {
+    fn clone(self: &MemoryWrap) -> Self {
         MemoryWrap(self.0.clone())
     }
 }
@@ -105,8 +105,8 @@ impl Clone for MemoryWrap {
 mod tests {
     use super::*;
     use alloc::vec::Vec;
-    use gear_core::storage::InMemoryAllocationStorage;
     use gear_core::memory::{Allocations, MemoryContext};
+    use gear_core::storage::InMemoryAllocationStorage;
 
     fn new_test_memory(
         static_pages: u32,
@@ -118,7 +118,8 @@ mod tests {
         let store = Store::new(&engine);
 
         let memory_ty = MemoryType::new(Limits::new(static_pages, Some(max_pages)));
-        let memory = MemoryWrap::new(WasmMemory::new(&store, memory_ty).expect("Memory creation failed"));
+        let memory =
+            MemoryWrap::new(WasmMemory::new(&store, memory_ty).expect("Memory creation failed"));
 
         MemoryContext::new(
             0.into(),

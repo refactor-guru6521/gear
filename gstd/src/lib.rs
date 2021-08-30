@@ -19,10 +19,12 @@
 #![no_std]
 #![cfg_attr(feature = "strict", deny(warnings))]
 
-pub mod msg;
+extern crate galloc;
 
-pub use gcore::bail;
+pub mod bail;
+pub mod msg;
+pub mod prelude;
+
 #[cfg(feature = "debug")]
 pub use gcore::ext;
-pub use gcore::prelude;
 pub use gcore::{MessageId, ProgramId};

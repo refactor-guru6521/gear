@@ -66,6 +66,7 @@ pub(crate) fn return_i32<T: TryInto<i32>>(val: T) -> SyscallOutput {
 }
 
 pub(crate) fn return_i64<T: TryInto<i64>>(val: T) -> SyscallOutput {
+    // Issue (#1208)
     val.try_into()
         .map(|v| Value::I64(v).into())
         .map_err(|_| HostError)

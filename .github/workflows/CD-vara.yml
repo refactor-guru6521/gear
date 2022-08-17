@@ -1,4 +1,4 @@
-name: CD
+name: Vara CD
 
 on:
   workflow_dispatch:

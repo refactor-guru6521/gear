@@ -1,20 +1,12 @@
 //! command `create`
-use crate::{
-    api::{
-        generated::api::gear::{calls::UploadProgram, Event as GearEvent},
-        signer::Signer,
-        Api,
-    },
-    result::Result,
-};
-use std::{fs, path::PathBuf};
+use crate::{api::signer::Signer, result::Result, utils};
 use structopt::StructOpt;
 
 /// Deploy program to gear node
 #[derive(StructOpt, Debug)]
 pub struct Create {
-    /// gear program code <*.wasm>
-    code: PathBuf,
+    /// gear program code id
+    code_id: String,
     /// gear program salt ( hex encoding )
     #[structopt(default_value = "0x")]
     salt: String,
@@ -34,44 +26,31 @@ pub struct Create {
 impl Create {
     /// Exec command submit
     pub async fn exec(&self, signer: Signer) -> Result<()> {
-        let events = signer.events().await?;
+        let code_id = utils::hex_to_hash(&self.code_id)?.into();
+        let payload = utils::hex_to_vec(&self.init_payload)?;
 
-        tokio::try_join!(
-            self.submit_program(&signer),
-            Api::wait_for(events, |event| {
-                matches!(event, GearEvent::MessageEnqueued { .. })
-            })
-        )?;
-
-        Ok(())
-    }
-
-    async fn submit_program(&self, api: &Signer) -> Result<()> {
         let gas = if self.gas_limit == 0 {
-            api.get_init_gas_spent(
-                fs::read(&self.code)?.into(),
-                hex::decode(&self.init_payload.trim_start_matches("0x"))?.into(),
-                0,
-                None,
-            )
-            .await?
-            .min_limit
+            signer
+                .calculate_create_gas(code_id, payload.clone(), self.value, false, None)
+                .await?
+                .min_limit
         } else {
             self.gas_limit
         };
 
         // estimate gas
-        let gas_limit = api.cmp_gas_limit(gas).await?;
+        let gas_limit = signer.cmp_gas_limit(gas).await?;
 
-        // submit program
-        api.submit_program(UploadProgram {
-            code: fs::read(&self.code)?,
-            salt: hex::decode(&self.salt.trim_start_matches("0x"))?,
-            init_payload: hex::decode(&self.init_payload.trim_start_matches("0x"))?,
-            gas_limit,
-            value: self.value,
-        })
-        .await?;
+        // create program
+        signer
+            .create_program(
+                code_id,
+                utils::hex_to_vec(&self.salt)?,
+                payload,
+                gas_limit,
+                self.value,
+            )
+            .await?;
 
         Ok(())
     }

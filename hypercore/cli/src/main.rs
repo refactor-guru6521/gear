@@ -20,23 +20,21 @@
 
 mod args;
 mod config;
+mod service;
 
-use anyhow::Context;
 use crate::{args::Args, config::Config};
+use anyhow::Context;
 use clap::Parser;
 
 fn main() -> anyhow::Result<()> {
     let args = Args::parse();
 
-    let config = Config::try_from(args)
-        .with_context(|| "Failed to create configuration")?;
+    let config = Config::try_from(args).with_context(|| "Failed to create configuration")?;
 
-    env_logger::try_init()
-        .with_context(|| "Failed to initialize logger")?;
+    env_logger::try_init().with_context(|| "Failed to initialize logger")?;
 
     log::info!("Ethereum observerl RPC: {}", config.ethereum_rpc);
     log::info!("Database directory: {:?}", config.database_path);
 
     Ok(())
-
 }

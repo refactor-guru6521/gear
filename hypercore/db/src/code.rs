@@ -18,13 +18,22 @@
 
 //! Code-related datastructures.
 
-pub struct CodeHash([u8; 32]);
+use crate::Hash;
+
+use blake2_rfc::blake2b::blake2b;
 
 /// Hypercore code.
-pub struct Code;
+pub struct Code(pub Vec<u8>);
 
 impl Code {
-    pub fn hash(&self) -> CodeHash {
-        unimplemented!()
+    pub fn hash(&self) -> Hash {
+        Hash(
+            blake2b(32, &[], &self.0)
+                .as_bytes()
+                .try_into()
+                .unwrap_or_else(|e| {
+                    unreachable!("`nn` argument in `blake2b()` must be equal to bytes amount: {e}")
+                }),
+        )
     }
 }

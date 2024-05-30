@@ -13,3 +13,5 @@ repository.workspace = true
 anyhow.workspace = true
 hypercore-db = { path = "../db" }
 futures = { workspace = true, features = ["alloc"] }
+primitive-types.workspace = true
+gear-core.workspace = true

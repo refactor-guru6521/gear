@@ -1,0 +1,15 @@
+[package]
+name = "hypercore-processor"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+
+[dependencies]
+anyhow.workspace = true
+hypercore-db = { path = "../db" }
+primitive-types.workspace = true
+gear-core.workspace = true

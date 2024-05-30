@@ -19,6 +19,10 @@
 //! Ethereum state observer for Hypercore.
 
 use anyhow::Result;
+// TODO: replace with `gprimitives`, once gear-tech/gear master is merged.
+use gear_core::ids::ProgramId;
+use primitive_types::H256;
+use std::collections::HashMap;
 
 /// Ethereum state observer.
 ///
@@ -29,20 +33,25 @@ pub struct Observer {
 }
 
 #[derive(Debug)]
-pub enum ObserverEvent {
+pub enum Event {
     /// New chain head is known.
-    //
-    // TODO: use proper ethereum types
-    NewHead([u8; 32]),
+    NewHead {
+        hash: H256,
+        programs: Vec<ProgramId>,
+        // TODO: replace `Message` with `StoredDispatch` with gas from `gear-core`
+        messages: HashMap<ProgramId, Vec<Message>>,
+    },
 }
+
+#[derive(Debug)]
+pub struct Message(pub ());
 
 impl Observer {
     pub fn new(ethereum_rpc: String, db: Box<dyn hypercore_db::Database>) -> Result<Self> {
         Ok(Self { ethereum_rpc, db })
     }
 
-    // TODO: change to impl futures::Stream<Item = ObserverEvent> once implemented
-    pub fn listen(self) -> impl futures::Stream<Item = ObserverEvent> {
+    pub fn listen(self) -> impl futures::Stream<Item = Event> {
         use futures::{stream::poll_fn, task::Poll};
 
         futures::stream::poll_fn(move |_| Poll::Pending)

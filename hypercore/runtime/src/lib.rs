@@ -16,7 +16,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(not(feature = "export"), no_std)]
 
 #[cfg(feature = "export")]
 mod code {
@@ -27,27 +27,20 @@ mod code {
 pub use code::WASM_BINARY;
 
 #[cfg(not(feature = "export"))]
+extern crate alloc;
+
+#[cfg(not(feature = "export"))]
+mod api;
+
+#[cfg(not(feature = "export"))]
+mod interface;
+
+#[cfg(all(not(feature = "export"), target_arch = "wasm32"))]
 mod wasm {
-    extern crate alloc;
-    extern crate galloc;
+    use core::panic::PanicInfo;
 
-    use alloc::{format, vec::Vec};
-    use core::{mem::transmute, panic::PanicInfo, ptr};
-    use gprimitives::ActorId as ProgramId;
-
-    mod sys {
-        use super::*;
-
-        extern "C" {
-            pub fn debug(data: *const u8, len: u32);
-        }
-    }
-
-    #[no_mangle]
-    extern "C" fn greet() {
-        let message = "Hello, world!";
-        unsafe { sys::debug(message.as_ptr(), message.len() as u32) };
-    }
+    #[global_allocator]
+    pub static ALLOC: dlmalloc_rs::GlobalDlmalloc = dlmalloc_rs::GlobalDlmalloc;
 
     #[panic_handler]
     fn panic_handler(_: &PanicInfo) -> ! {

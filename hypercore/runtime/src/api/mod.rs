@@ -17,8 +17,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod greet;
+mod read_code;
 
 #[no_mangle]
 extern "C" fn greet() {
     greet::greet();
+}
+
+#[no_mangle]
+extern "C" fn read_code() {
+    read_code::read_code();
 }

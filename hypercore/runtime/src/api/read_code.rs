@@ -24,7 +24,7 @@ pub fn read_code() {
     let program_id = program_ri::program_id();
     let code_id = program_id.into_bytes().into();
 
-    let code = code_ri::code_read(code_id);
+    let code = code_ri::read(code_id);
 
     log::debug!("Just read code with len = {}", code.len());
 }

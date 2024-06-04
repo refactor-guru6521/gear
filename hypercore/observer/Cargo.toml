@@ -11,23 +11,12 @@ repository.workspace = true
 anyhow.workspace = true
 alloy = { workspace = true, features = [
     "consensus",
-    "contract",
     "eips",
-    "network",
-    "providers",
     "provider-ws",
     "pubsub",
-    "rpc",
-    "json-rpc",
     "rpc-client",
-    "rpc-client-ws",
-    "rpc-types",
     "rpc-types-eth",
     "rpc-types-beacon",
-    "signers",
-    "signer-wallet",
-    "sol-types",
-    "kzg",
 ] }
 async-stream.workspace = true
 tokio = { workspace = true, features = ["fs"] }
@@ -36,3 +25,4 @@ reqwest = { workspace = true, features = ["default-tls", "json"] }
 log.workspace = true
 gear-core.workspace = true
 gprimitives.workspace = true
+hypercore-ethereum.workspace = true

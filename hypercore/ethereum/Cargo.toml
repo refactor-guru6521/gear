@@ -1,0 +1,26 @@
+[package]
+name = "hypercore-ethereum"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+alloy = { workspace = true, features = [
+    "consensus",
+    "contract",
+    "network",
+    "provider-ws",
+    "pubsub",
+    "rpc-client",
+    "signers",
+    "kzg",
+] }
+gear-core.workspace = true
+gprimitives.workspace = true
+hypercore-signer.workspace = true
+

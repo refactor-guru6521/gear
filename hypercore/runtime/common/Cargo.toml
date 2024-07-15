@@ -11,12 +11,12 @@ repository.workspace = true
 [dependencies]
 gear-lazy-pages-common.workspace = true
 core-processor.workspace = true
-primitive-types.workspace = true
 gear-core.workspace = true
-parity-scale-codec.workspace = true
 gprimitives.workspace = true
 gsys.workspace = true
 gear-core-errors.workspace = true
+
+parity-scale-codec.workspace = true
 log.workspace = true
 
 [features]
